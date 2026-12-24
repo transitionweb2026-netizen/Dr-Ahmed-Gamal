@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useLocale } from "next-intl";
 import { Icon } from "@/components/Icon";
 import type { FaqItem } from "@/types/content";
@@ -48,21 +48,23 @@ export function FaqAccordion({ items, className }: FaqAccordionProps) {
                 </span>
               </Accordion.Trigger>
             </Accordion.Header>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <Accordion.Content forceMount asChild>
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0.01 : 0.25, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <p className="pb-6 pt-2 leading-relaxed text-brand-light/70">{item.answer[locale]}</p>
-                  </motion.div>
-                </Accordion.Content>
-              )}
-            </AnimatePresence>
+            {/* Always mounted (forceMount) so every answer is in the server
+                HTML — matching the FAQPage structured data — and collapsed
+                visually + hidden from assistive tech while closed. */}
+            <Accordion.Content forceMount asChild>
+              <motion.div
+                initial={false}
+                animate={
+                  isOpen
+                    ? { height: "auto", opacity: 1, visibility: "visible" }
+                    : { height: 0, opacity: 0, transitionEnd: { visibility: "hidden" } }
+                }
+                transition={{ duration: reduceMotion ? 0.01 : 0.25, ease: "easeInOut" }}
+                className="overflow-hidden"
+              >
+                <p className="pb-6 pt-2 leading-relaxed text-brand-light/70">{item.answer[locale]}</p>
+              </motion.div>
+            </Accordion.Content>
           </Accordion.Item>
         );
       })}

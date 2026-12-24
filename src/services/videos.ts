@@ -21,6 +21,7 @@ export async function getVideos(): Promise<Video[]> {
       vimeoId: row.vimeo_id ?? undefined,
       aspect: row.aspect,
       videoType: row.video_type,
+      uploadedAt: row.created_at ?? undefined,
     }),
   );
 }

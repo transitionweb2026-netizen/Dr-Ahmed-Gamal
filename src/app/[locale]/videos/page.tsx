@@ -49,9 +49,10 @@ export default async function VideosPage({
 
   return (
     <main>
-      {structuredDataVideos.map((video) => (
-        <JsonLd key={video.id} data={buildVideoObjectSchema(video, locale as Locale)} />
-      ))}
+      {structuredDataVideos.map((video) => {
+        const schema = buildVideoObjectSchema(video, locale as Locale);
+        return schema ? <JsonLd key={video.id} data={schema} /> : null;
+      })}
       <VideosHero image={images["videos-hero"]} />
       <VideosGrid videos={videos} />
       <VideosCta contactInfo={contactInfo} image={images["videos-cta-phone"]} />

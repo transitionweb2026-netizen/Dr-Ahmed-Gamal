@@ -99,6 +99,8 @@ export interface Video {
   vimeoId?: string;
   aspect?: "9:16" | "16:9";
   videoType?: VideoType;
+  /** ISO timestamp of when the video was added to the CMS (VideoObject uploadDate). */
+  uploadedAt?: string;
 }
 
 export interface FaqItem {

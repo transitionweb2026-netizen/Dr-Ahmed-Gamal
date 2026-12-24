@@ -19,9 +19,9 @@ export async function FinalCta({ image }: { image: string }) {
               <Image src={image} alt="" fill className="object-cover opacity-60" sizes="256px" />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-brand-darker/80 to-transparent" />
               <div className="absolute inset-x-0 bottom-10 px-4 text-center">
-                <h4 className="mb-4 font-serif text-lg leading-tight text-white">
+                <p className="mb-4 font-serif text-lg leading-tight text-white">
                   {t("phoneOverline")}
-                </h4>
+                </p>
                 <CTAButton href="/contact" variant="flat" size="sm" className="px-6 py-3 font-bold">
                   {cta("bookNow")}
                 </CTAButton>
