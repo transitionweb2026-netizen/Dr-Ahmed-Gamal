@@ -15,10 +15,13 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
   const t = useTranslations("common");
   const locale = useLocale() as "en" | "ar";
 
+  // The player only exists while the dialog is open: closing (button,
+  // Escape, backdrop) sets `video` to null, which removes the <video>/<iframe>
+  // immediately and stops playback.
   const embedUrl = video?.youtubeId
-    ? `https://www.youtube-nocookie.com/embed/${video.youtubeId}`
+    ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}?autoplay=1&rel=0`
     : video?.vimeoId
-      ? `https://player.vimeo.com/video/${video.vimeoId}`
+      ? `https://player.vimeo.com/video/${encodeURIComponent(video.vimeoId)}?autoplay=1`
       : null;
 
   return (
@@ -37,13 +40,14 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
             className="h-full w-full"
             controls
             autoPlay
+            playsInline
           />
         ) : embedUrl ? (
           <iframe
             src={embedUrl}
             title={video.title[locale]}
             className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
           />
         ) : (

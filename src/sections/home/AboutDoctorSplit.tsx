@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CTAButton } from "@/components/CTAButton";
+import { Link } from "@/i18n/navigation";
 import { VideoModal } from "@/components/VideoModal";
+import { isPlainLeftClick } from "@/lib/useUrlModal";
 import { Icon } from "@/components/Icon";
 import type { Video } from "@/types/content";
 
@@ -12,6 +14,7 @@ export function AboutDoctorSplit({ videos, image }: { videos: Video[]; image: st
   const [videoOpen, setVideoOpen] = useState(false);
   const t = useTranslations("pages.home.about");
   const cta = useTranslations("cta");
+  const locale = useLocale() as "en" | "ar";
   const introVideo = videos.find((v) => v.id === "meet-dr-ahmed") ?? videos[0];
 
   return (
@@ -52,11 +55,17 @@ export function AboutDoctorSplit({ videos, image }: { videos: Video[]; image: st
 
           <div className="group relative">
             <div className="absolute -inset-1 rounded-lg bg-gradient-to-r from-brand-gold to-brand-darker opacity-20 blur transition duration-1000 group-hover:opacity-40" />
-            <button
-              type="button"
-              onClick={() => setVideoOpen(true)}
+            {/* Real link to the videos page; a plain click plays the video here. */}
+            <Link
+              href="/videos"
+              prefetch={false}
+              onClick={(event) => {
+                if (!isPlainLeftClick(event)) return;
+                event.preventDefault();
+                setVideoOpen(true);
+              }}
               className="relative block aspect-video w-full overflow-hidden rounded-lg border border-brand-gold/20 shadow-glass shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-darker"
-              aria-label={introVideo.title.en}
+              aria-label={introVideo.title[locale]}
             >
               <Image
                 src={introVideo.thumbnail}
@@ -70,7 +79,7 @@ export function AboutDoctorSplit({ videos, image }: { videos: Video[]; image: st
                   <Icon name="play_arrow" className="h-9 w-9" />
                 </div>
               </div>
-            </button>
+            </Link>
           </div>
         </div>
       </div>

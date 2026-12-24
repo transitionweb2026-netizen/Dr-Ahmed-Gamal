@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { VideoModal } from "@/components/VideoModal";
+import { isPlainLeftClick } from "@/lib/useUrlModal";
 import { Icon } from "@/components/Icon";
 import type { Video } from "@/types/content";
 
@@ -31,10 +32,17 @@ export function FeaturedVideos({ videos, image }: { videos: Video[]; image: stri
 
         <div className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-3">
           {featured.map((video) => (
-            <button
+            // A real link to the videos page (crawlers, ctrl/middle-click);
+            // a plain click plays the video right here in a lightbox.
+            <Link
               key={video.id}
-              type="button"
-              onClick={() => setSelected(video)}
+              href="/videos"
+              prefetch={false}
+              onClick={(event) => {
+                if (!isPlainLeftClick(event)) return;
+                event.preventDefault();
+                setSelected(video);
+              }}
               aria-label={video.title[locale]}
               className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl border border-brand-gold/20 shadow-glass focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-darker"
             >
@@ -51,7 +59,7 @@ export function FeaturedVideos({ videos, image }: { videos: Video[]; image: stri
                   <Icon name="play_arrow" className="h-6 w-6" />
                 </div>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
 

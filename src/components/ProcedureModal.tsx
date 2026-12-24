@@ -2,17 +2,24 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { Modal } from "@/components/ui/Modal";
+import { Modal, ModalTitle } from "@/components/ui/Modal";
 import { CTAButton } from "@/components/CTAButton";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { Icon } from "@/components/Icon";
 import type { Procedure } from "@/types/content";
 
 interface ProcedureModalProps {
   procedure: Procedure | null;
   onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
-export function ProcedureModal({ procedure, onClose }: ProcedureModalProps) {
+/**
+ * Procedure detail in a dialog. Opened from procedure cards with the
+ * procedure's own URL pushed to the address bar (see src/lib/useUrlModal.ts);
+ * shows the same detail data as /[locale]/procedures/[slug].
+ */
+export function ProcedureModal({ procedure, onClose, onCloseAutoFocus }: ProcedureModalProps) {
   const locale = useLocale() as "en" | "ar";
   const cta = useTranslations("cta");
   const t = useTranslations("procedures");
@@ -22,7 +29,9 @@ export function ProcedureModal({ procedure, onClose }: ProcedureModalProps) {
       open={!!procedure}
       onOpenChange={(open) => !open && onClose()}
       title={procedure ? procedure.name[locale] : ""}
-      contentClassName="max-h-[85vh] overflow-y-auto"
+      customTitle
+      onCloseAutoFocus={onCloseAutoFocus}
+      contentClassName="max-h-[calc(100dvh-2rem)] overflow-y-auto"
     >
       {procedure && (
         <div>
@@ -32,14 +41,14 @@ export function ProcedureModal({ procedure, onClose }: ProcedureModalProps) {
               alt={procedure.name[locale]}
               fill
               className="object-cover"
-              sizes="672px"
+              sizes="(min-width: 704px) 672px, 100vw"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/20 to-transparent" />
           </div>
           <div className="space-y-6 p-6 sm:p-8">
             <div className="flex items-center gap-3">
-              <Icon name={procedure.icon} className="h-6 w-6 text-brand-gold" />
-              <h2 className="font-serif text-2xl text-brand-light">{procedure.name[locale]}</h2>
+              <Icon name={procedure.icon} className="h-6 w-6 shrink-0 text-brand-gold" />
+              <ModalTitle className="font-serif text-2xl text-brand-light">{procedure.name[locale]}</ModalTitle>
             </div>
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-gold">
@@ -57,6 +66,21 @@ export function ProcedureModal({ procedure, onClose }: ProcedureModalProps) {
                 {procedure.detail.recovery[locale]}
               </p>
             </div>
+            {procedure.detail.faq.length > 0 && (
+              <div>
+                <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-brand-gold">
+                  {t("faqTitle")}
+                </h3>
+                <FaqAccordion
+                  className="space-y-3"
+                  items={procedure.detail.faq.map((faq, i) => ({
+                    id: String(i),
+                    question: faq.question,
+                    answer: faq.answer,
+                  }))}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-3 border-t border-brand-gold/10 pt-6 sm:flex-row">
               <CTAButton
                 href={`/procedures/${procedure.slug}`}

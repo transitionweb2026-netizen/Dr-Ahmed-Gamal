@@ -1,17 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProcedureModal } from "@/components/ProcedureModal";
+import { useUrlModal } from "@/lib/useUrlModal";
 import type { Procedure } from "@/types/content";
 
 export function FeaturedProcedures({ procedures, image }: { procedures: Procedure[]; image: string }) {
-  const [selected, setSelected] = useState<Procedure | null>(null);
   const locale = useLocale() as "en" | "ar";
   const t = useTranslations("pages.home.procedures");
   const featured = procedures.filter((p) => p.featuredOnHome);
+  const getHref = useCallback((p: Procedure) => `/${locale}/procedures/${p.slug}`, [locale]);
+  const { selected, onCardClick, close, onCloseAutoFocus } = useUrlModal({
+    items: featured,
+    getHref,
+    listingHref: `/${locale}`,
+  });
 
   return (
     <section className="relative py-24">
@@ -30,11 +36,12 @@ export function FeaturedProcedures({ procedures, image }: { procedures: Procedur
 
         <div className="mb-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           {featured.map((procedure) => (
-            <button
+            <Link
               key={procedure.slug}
-              type="button"
-              onClick={() => setSelected(procedure)}
-              className="group rounded-3xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-darker"
+              href={`/procedures/${procedure.slug}`}
+              prefetch={false}
+              onClick={onCardClick(procedure)}
+              className="group block rounded-3xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-darker"
             >
               <div className="neon-card relative h-[450px] overflow-hidden rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:shadow-neon-gold-hover!">
                 <div className="absolute inset-x-0 top-0 h-[60%] overflow-hidden rounded-t-3xl">
@@ -54,7 +61,7 @@ export function FeaturedProcedures({ procedures, image }: { procedures: Procedur
                   </p>
                 </div>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
 
@@ -68,7 +75,7 @@ export function FeaturedProcedures({ procedures, image }: { procedures: Procedur
         </div>
       </div>
 
-      <ProcedureModal procedure={selected} onClose={() => setSelected(null)} />
+      <ProcedureModal procedure={selected} onClose={close} onCloseAutoFocus={onCloseAutoFocus} />
     </section>
   );
 }

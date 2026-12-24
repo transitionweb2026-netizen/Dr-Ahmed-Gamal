@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ProcedureModal } from "@/components/ProcedureModal";
+import { useUrlModal } from "@/lib/useUrlModal";
 import { Icon } from "@/components/Icon";
 import type { Procedure } from "@/types/content";
 
@@ -13,8 +15,13 @@ interface ProceduresGridProps {
 
 export function ProceduresGrid({ procedures }: ProceduresGridProps) {
   const sorted = [...procedures].sort((a, b) => a.order - b.order);
-  const [selected, setSelected] = useState<Procedure | null>(null);
   const locale = useLocale() as "en" | "ar";
+  const getHref = useCallback((p: Procedure) => `/${locale}/procedures/${p.slug}`, [locale]);
+  const { selected, onCardClick, close, onCloseAutoFocus } = useUrlModal({
+    items: sorted,
+    getHref,
+    listingHref: `/${locale}/procedures`,
+  });
   const t = useTranslations("pages.procedures.grid");
   const cta = useTranslations("cta");
 
@@ -34,10 +41,11 @@ export function ProceduresGrid({ procedures }: ProceduresGridProps) {
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
           {sorted.map((procedure) => (
-            <button
+            <Link
               key={procedure.slug}
-              type="button"
-              onClick={() => setSelected(procedure)}
+              href={`/procedures/${procedure.slug}`}
+              prefetch={false}
+              onClick={onCardClick(procedure)}
               className="luxury-card group flex h-full min-h-[400px] flex-col rounded-2xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-darker"
             >
               <div className="relative h-[55%] w-full shrink-0 overflow-hidden rounded-t-2xl">
@@ -65,12 +73,12 @@ export function ProceduresGrid({ procedures }: ProceduresGridProps) {
                   />
                 </span>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
 
-      <ProcedureModal procedure={selected} onClose={() => setSelected(null)} />
+      <ProcedureModal procedure={selected} onClose={close} onCloseAutoFocus={onCloseAutoFocus} />
     </section>
   );
 }

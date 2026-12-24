@@ -13,9 +13,27 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   contentClassName?: string;
+  /** Lets callers return focus to the element that opened the dialog. */
+  onCloseAutoFocus?: (event: Event) => void;
+  /**
+   * When true the caller renders its own visible heading wrapped in
+   * <ModalTitle>, instead of the default visually-hidden title.
+   */
+  customTitle?: boolean;
 }
 
-export function Modal({ open, onOpenChange, title, children, contentClassName }: ModalProps) {
+/** Visible dialog heading; wires up aria-labelledby. Use with `customTitle`. */
+export const ModalTitle = Dialog.Title;
+
+export function Modal({
+  open,
+  onOpenChange,
+  title,
+  children,
+  contentClassName,
+  onCloseAutoFocus,
+  customTitle,
+}: ModalProps) {
   const t = useTranslations("common");
   const reduceMotion = useReducedMotion();
 
@@ -34,7 +52,13 @@ export function Modal({ open, onOpenChange, title, children, contentClassName }:
               />
             </Dialog.Overlay>
             <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
-              <Dialog.Content asChild forceMount aria-describedby={undefined}>
+              <Dialog.Content
+                asChild
+                forceMount
+                aria-describedby={undefined}
+                aria-modal="true"
+                onCloseAutoFocus={onCloseAutoFocus}
+              >
                 <motion.div
                   className={cn(
                     "relative w-full max-w-2xl rounded-2xl border border-brand-gold/20 bg-brand-dark shadow-glass",
@@ -45,7 +69,7 @@ export function Modal({ open, onOpenChange, title, children, contentClassName }:
                   exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.96, y: reduceMotion ? 0 : 12 }}
                   transition={{ duration: reduceMotion ? 0.01 : 0.25, ease: "easeOut" }}
                 >
-                  <Dialog.Title className="sr-only">{title}</Dialog.Title>
+                  {!customTitle && <Dialog.Title className="sr-only">{title}</Dialog.Title>}
                   <Dialog.Close asChild>
                     <button
                       type="button"

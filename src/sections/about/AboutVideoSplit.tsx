@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { VideoModal } from "@/components/VideoModal";
+import { isPlainLeftClick } from "@/lib/useUrlModal";
 import { Icon } from "@/components/Icon";
 import type { Video } from "@/types/content";
 
@@ -12,17 +13,24 @@ export function AboutVideoSplit({ videos }: { videos: Video[] }) {
   const [videoOpen, setVideoOpen] = useState(false);
   const t = useTranslations("pages.about.video");
   const cta = useTranslations("cta");
+  const locale = useLocale() as "en" | "ar";
   const introVideo = videos.find((v) => v.id === "meet-dr-ahmed") ?? videos[0];
 
   return (
     <section className="relative border-y border-brand-gold/10 bg-brand-dark py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => setVideoOpen(true)}
+          {/* Real link to the videos page; a plain click plays the video here. */}
+          <Link
+            href="/videos"
+            prefetch={false}
+            onClick={(event) => {
+              if (!isPlainLeftClick(event)) return;
+              event.preventDefault();
+              setVideoOpen(true);
+            }}
             className="group relative order-2 block w-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark lg:order-1"
-            aria-label={introVideo.title.en}
+            aria-label={introVideo.title[locale]}
           >
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-brand-gold to-brand-darker opacity-30 blur transition duration-1000 group-hover:opacity-50" />
             <div className="relative aspect-video overflow-hidden rounded-2xl border border-brand-gold/20 shadow-glass shadow-2xl">
@@ -40,7 +48,7 @@ export function AboutVideoSplit({ videos }: { videos: Video[] }) {
                 </div>
               </div>
             </div>
-          </button>
+          </Link>
 
           <div className="order-1 space-y-6 lg:order-2">
             <h2 className="font-serif text-3xl leading-tight text-brand-light lg:text-4xl">

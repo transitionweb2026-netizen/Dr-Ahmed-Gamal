@@ -1,18 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@/components/Icon";
 import { ProcedureModal } from "@/components/ProcedureModal";
+import { useUrlModal } from "@/lib/useUrlModal";
 import type { Procedure } from "@/types/content";
 
 export function AboutProcedures({ procedures, image }: { procedures: Procedure[]; image: string }) {
-  const [selected, setSelected] = useState<Procedure | null>(null);
   const locale = useLocale() as "en" | "ar";
   const t = useTranslations("pages.about.procedures");
   const featured = procedures.filter((p) => p.featuredOnHome);
+  const getHref = useCallback((p: Procedure) => `/${locale}/procedures/${p.slug}`, [locale]);
+  const { selected, onCardClick, close, onCloseAutoFocus } = useUrlModal({
+    items: featured,
+    getHref,
+    listingHref: `/${locale}/about`,
+  });
 
   return (
     <section
@@ -33,10 +39,11 @@ export function AboutProcedures({ procedures, image }: { procedures: Procedure[]
 
         <div className="mb-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((procedure) => (
-            <button
+            <Link
               key={procedure.slug}
-              type="button"
-              onClick={() => setSelected(procedure)}
+              href={`/procedures/${procedure.slug}`}
+              prefetch={false}
+              onClick={onCardClick(procedure)}
               className="group flex flex-col overflow-hidden rounded-2xl neon-card bg-[#231a11] text-center shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8),0_0_15px_rgba(212,175,55,0.15)] transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_35px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_rgba(212,175,55,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-darker"
             >
               <div className="relative h-48 w-full shrink-0 overflow-hidden">
@@ -65,7 +72,7 @@ export function AboutProcedures({ procedures, image }: { procedures: Procedure[]
                   />
                 </span>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
 
@@ -79,7 +86,7 @@ export function AboutProcedures({ procedures, image }: { procedures: Procedure[]
         </div>
       </div>
 
-      <ProcedureModal procedure={selected} onClose={() => setSelected(null)} />
+      <ProcedureModal procedure={selected} onClose={close} onCloseAutoFocus={onCloseAutoFocus} />
     </section>
   );
 }
