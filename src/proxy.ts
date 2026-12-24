@@ -41,5 +41,9 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // `icon` / `apple-icon` are the root metadata image routes (src/app/icon.tsx,
+  // src/app/apple-icon.tsx). They have no file extension, so without this
+  // exclusion next-intl redirected /icon → /en/icon (a 404) and the favicon
+  // never loaded.
+  matcher: ["/((?!api|_next|_vercel|icon|apple-icon|.*\\..*).*)"],
 };
